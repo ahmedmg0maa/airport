@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SPX Smart Airport Guide – Sphinx International Airport</title>
+<meta name="description" content="Smart digital guide for Sphinx International Airport, Egypt.">
+<meta name="theme-color" content="#07071a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="offline-banner" id="offline-banner">
+  <i class="fas fa-wifi-slash"></i> You are offline — basic features still available
+</div>
+<div id="toast"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nav-logo" href="#home">
+    <div class="nav-logo-icon">✈</div>
+    <div>
+      <div class="nav-logo-text">SPX Airport</div>
+      <div class="nav-logo-sub">Sphinx International Airport</div>
+    </div>
+  </a>
+  <div class="nav-links" id="nav-links">
+    <a href="#home" class="active" data-i18n="nav_home">Home</a>
+    <a href="#directory" data-i18n="nav_directory">Directory</a>
+    <a href="#map-section" data-i18n="nav_map">Map</a>
+    <a href="#navigation" data-i18n="nav_navigate">Navigate</a>
+    <a href="#assistant" data-i18n="nav_assistant">AI Guide</a>
+    <a href="#services" data-i18n="nav_services">Services</a>
+  </div>
+  <div class="nav-right">
+    <select class="lang-select" id="lang-select" onchange="changeLang(this.value)">
+      <option value="en">🇬🇧 EN</option>
+      <option value="ar">🇪🇬 عربي</option>
+      <option value="ru">🇷🇺 RU</option>
+      <option value="zh">🇨🇳 中文</option>
+    </select>
+    <button class="nav-hamburger" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#home" onclick="toggleMobileMenu()">🏠 Home</a>
+  <a href="#directory" onclick="toggleMobileMenu()">📋 Directory</a>
+  <a href="#map-section" onclick="toggleMobileMenu()">🗺️ Airport Map</a>
+  <a href="#navigation" onclick="toggleMobileMenu()">🧭 Navigate</a>
+  <a href="#qr" onclick="toggleMobileMenu()">📱 QR Scan</a>
+  <a href="#assistant" onclick="toggleMobileMenu()">🤖 AI Guide</a>
+  <a href="#services" onclick="toggleMobileMenu()">🛎️ Services</a>
+</div>
+
+<!-- HERO -->
+<section id="home">
+  <div id="hero">
+    <div class="hero-slider" id="hero-slider"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-star"></i> <span data-i18n="hero_badge">Smart Airport Navigation Platform</span></div>
+      <h1 class="hero-title">
+        <span data-i18n="hero_title_pre">Welcome to </span><span class="gold-text">Sphinx</span><br>
+        <span data-i18n="hero_title_post">International Airport</span>
+      </h1>
+      <p class="hero-subtitle" data-i18n="hero_sub">Your intelligent guide to SPX — navigate terminals, find gates, discover dining, and explore every corner of your airport experience.</p>
+      <div class="hero-buttons">
+        <a href="#navigation" class="btn-primary"><i class="fas fa-route"></i> <span data-i18n="btn_navigate">Navigate Airport</span></a>
+        <a href="#map-section" class="btn-secondary"><i class="fas fa-map"></i> <span data-i18n="btn_map">Airport Map</span></a>
+        <a href="#qr" class="btn-secondary"><i class="fas fa-qrcode"></i> <span data-i18n="btn_qr">Scan QR</span></a>
+        <a href="#assistant" class="btn-secondary"><i class="fas fa-robot"></i> <span data-i18n="btn_ai">AI Guide</span></a>
+      </div>
+    </div>
+    <div class="hero-dots" id="hero-dots"></div>
+    <div class="hero-toggle">
+      <button class="active" onclick="setHeroMode('spx')" id="toggle-spx">SPX Images</button>
+      <button onclick="setHeroMode('global')" id="toggle-global">Global Airports</button>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK ACCESS -->
+<section class="section" id="quick">
+  <div class="section-header fade-in">
+    <h2>Quick <span class="gold-text">Access</span></h2>
+    <p>Everything you need, instantly</p>
+  </div>
+  <div class="quick-grid fade-in">
+    <a href="#map-section" class="quick-card">
+      <div class="quick-card-icon" style="background:rgba(26,110,255,0.15);color:#6ab0ff;"><i class="fas fa-map-marked-alt"></i></div>
+      <div class="quick-card-label">Airport Map</div><div class="quick-card-desc">Interactive terminal</div>
+    </a>
+    <a href="#navigation" class="quick-card">
+      <div class="quick-card-icon" style="background:rgba(0,230,118,0.15);color:#00e676;"><i class="fas fa-route"></i></div>
+      <div class="quick-card-label">Find Gate</div><div class="quick-card-desc">Step by step guide</div>
+    </a>
+    <a href="#qr" class="quick-card">
+      <div class="quick-card-icon" style="background:rgba(201,168,76,0.15);color:#c9a84c;"><i class="fas fa-qrcode"></i></div>
+      <div class="quick-card-label">Scan QR</div><div class="quick-card-desc">Locate yourself</div>
+    </a>
+    <a href="#directory" class="quick-card">
+      <div class="quick-card-icon" style="background:rgba(255,145,0,0.15);color:#ff9100;"><i class="fas fa-utensils"></i></div>
+      <div class="quick-card-label">Dining</div><div class="quick-card-desc">Restaurants & cafes</div>
+    </a>
+    <a href="#services" class="quick-card">
+      <div class="quick-card-icon" style="background:rgba(255,23,68,0.15);color:#ff1744;"><i class="fas fa-concierge-bell"></i></div>
+      <div class="quick-card-label">Services</div><div class="quick-card-desc">All airport services</div>
+    </a>
+    <a href="#assistant" class="quick-card">
+      <div class="quick-card-icon" style="background:rgba(0,200,255,0.15);color:#00c8ff;"><i class="fas fa-robot"></i></div>
+      <div class="quick-card-label">AI Guide</div><div class="quick-card-desc">Ask anything</div>
+    </a>
+    <a href="#three-map" class="quick-card">
+      <div class="quick-card-icon" style="background:rgba(201,168,76,0.1);color:#c9a84c;"><i class="fas fa-cube"></i></div>
+      <div class="quick-card-label">3D Map</div><div class="quick-card-desc">Explore in 3D</div>
+    </a>
+    <a href="#search-section" class="quick-card">
+      <div class="quick-card-icon" style="background:rgba(150,100,255,0.15);color:#aa88ff;"><i class="fas fa-search"></i></div>
+      <div class="quick-card-label">Search</div><div class="quick-card-desc">Find anything</div>
+    </a>
+  </div>
+  <div class="stats-banner fade-in mt-24">
+    <div class="stat-item"><div class="stat-num">24/7</div><div class="stat-label">Always Open</div></div>
+    <div class="stat-item"><div class="stat-num">1.2M</div><div class="stat-label">Annual Passengers</div></div>
+    <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Terminal Floors</div></div>
+    <div class="stat-item"><div class="stat-num">45+</div><div class="stat-label">Services & Shops</div></div>
+    <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">Gates</div></div>
+    <div class="stat-item"><div class="stat-num">5km</div><div class="stat-label">From Pyramids</div></div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<section class="section section-dark" id="search-section">
+  <div class="section-header fade-in">
+    <h2>Airport <span class="gold-text">Search</span></h2>
+    <p>Find any gate, restaurant, shop or service instantly</p>
+  </div>
+  <div class="search-container fade-in">
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="Search gates, restaurants, ATMs, shops..." oninput="doSearch(this.value)">
+      <i class="fas fa-search"></i>
+    </div>
+    <div class="search-results" id="search-results">
+      <div class="search-no-results">
+        <i class="fas fa-search" style="font-size:48px;opacity:.3;display:block;margin-bottom:16px;"></i>
+        Type to search the entire airport directory
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIRECTORY -->
+<section class="section" id="directory">
+  <div class="section-header fade-in">
+    <h2>Airport <span class="gold-text">Directory</span></h2>
+    <p>Complete guide to all services and facilities</p>
+  </div>
+  <div class="dir-filters fade-in" id="dir-filters"></div>
+  <div class="dir-grid" id="dir-grid"></div>
+</section>
+
+<!-- MAP -->
+<section id="map-section">
+  <div class="section-header fade-in" style="padding:60px 40px 0;">
+    <h2>Interactive <span class="gold-text">Airport Map</span></h2>
+    <p>Explore all terminals, gates and facilities</p>
+  </div>
+  <div style="padding:0 40px 60px;" class="fade-in">
+    <div class="map-controls">
+      <div class="map-floor-btns">
+        <button class="floor-btn active" onclick="setFloor(0,this)">Ground Floor</button>
+        <button class="floor-btn" onclick="setFloor(1,this)">Departures (1F)</button>
+        <button class="floor-btn" onclick="setFloor(2,this)">Gates (2F)</button>
+        <button class="floor-btn" onclick="showAllMarkers()">All Floors</button>
+      </div>
+      <button class="floor-btn" onclick="recenterMap()"><i class="fas fa-crosshairs"></i> Center</button>
+    </div>
+    <div id="airport-map"></div>
+    <div class="map-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#1a6eff;"></div>Gates</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff9100;"></div>Restaurants</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#c9a84c;"></div>Shops</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00e676;"></div>ATMs</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#aa88ff;"></div>Lounges</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00c8ff;"></div>Services</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff1744;"></div>Medical</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#60d060;"></div>Prayer Room</div>
+    </div>
+  </div>
+</section>
+
+<!-- NAVIGATION -->
+<section class="section section-dark" id="navigation">
+  <div class="section-header fade-in">
+    <h2>Indoor <span class="gold-text">Navigation</span></h2>
+    <p>Get step-by-step directions to any location</p>
+  </div>
+  <div class="nav-form fade-in">
+    <div class="nav-form-row">
+      <div class="form-group">
+        <label><i class="fas fa-map-marker-alt" style="color:var(--gold);"></i> Start Location</label>
+        <select id="nav-start"><option value="">— Select start —</option></select>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-flag-checkered" style="color:var(--gold);"></i> Destination</label>
+        <select id="nav-dest"><option value="">— Select destination —</option></select>
+      </div>
+    </div>
+    <button class="btn-primary" style="width:100%;justify-content:center;" onclick="calculateRoute()">
+      <i class="fas fa-route"></i> Calculate Route
+    </button>
+  </div>
+  <div class="nav-result" id="nav-result">
+    <div class="nav-result-header">
+      <div class="nav-result-icon"><i class="fas fa-route"></i></div>
+      <div>
+        <div style="font-weight:700;font-size:17px;" id="route-title">Route Found</div>
+        <div style="color:var(--text2);font-size:13px;" id="route-subtitle"></div>
+      </div>
+    </div>
+    <div class="nav-stats" id="nav-stats"></div>
+    <hr style="border:none;border-top:1px solid var(--card-border);margin:16px 0;">
+    <ul class="nav-result-steps" id="nav-steps"></ul>
+  </div>
+</section>
+
+<!-- QR -->
+<section class="section" id="qr">
+  <div class="section-header fade-in">
+    <h2>QR <span class="gold-text">Location</span></h2>
+    <p>Scan a QR code to find your location, or generate one for any spot</p>
+  </div>
+  <div class="qr-section-inner fade-in">
+    <div class="qr-scanner-box">
+      <h3 style="margin-bottom:8px;font-size:18px;"><i class="fas fa-camera" style="color:var(--gold);"></i> Scan QR Code</h3>
+      <p style="color:var(--text2);font-size:13px;margin-bottom:16px;">Point your camera at an airport QR code to identify your location instantly</p>
+      <div id="qr-reader" class="qr-reader-placeholder">
+        <i class="fas fa-camera" style="font-size:40px;opacity:0.3;display:block;margin-bottom:12px;"></i>
+        Camera preview will appear here
+      </div>
+      <div id="qr-result" style="display:none;" class="qr-detected">
+        <div class="qr-detected-title"><i class="fas fa-check-circle"></i> Location Detected</div>
+        <div id="qr-location-name" style="font-size:16px;font-weight:600;margin-bottom:8px;"></div>
+        <button class="btn-primary" onclick="startNavFromQR()" style="width:100%;justify-content:center;margin-top:8px;">
+          <i class="fas fa-route"></i> Start Navigation
+        </button>
+      </div>
+      <button class="btn-secondary" onclick="startQRScanner()" id="qr-start-btn" style="width:100%;margin-top:12px;justify-content:center;">
+        <i class="fas fa-qrcode"></i> Start Camera Scan
+      </button>
+    </div>
+    <div class="qr-generate-box">
+      <h3 style="margin-bottom:8px;font-size:18px;"><i class="fas fa-qrcode" style="color:var(--gold);"></i> Generate Location QR</h3>
+      <p style="color:var(--text2);font-size:13px;margin-bottom:16px;">Select any location to generate its QR code for printing or sharing</p>
+      <div class="qr-locations" id="qr-locations"></div>
+      <div id="qr-display" style="display:flex;justify-content:center;padding:12px;"></div>
+      <div id="qr-label" style="text-align:center;margin-top:8px;font-weight:600;font-size:14px;display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI ASSISTANT -->
+<section class="section section-dark" id="assistant">
+  <div class="section-header fade-in">
+    <h2>AI Airport <span class="gold-text">Assistant</span></h2>
+    <p>Ask me anything about the airport — gates, services, navigation and more</p>
+  </div>
+  <div class="ai-container fade-in">
+    <div class="ai-suggestions" id="ai-suggestions">
+      <button class="ai-suggest-btn" onclick="aiSuggest('Where is Gate A3?')">Where is Gate A3?</button>
+      <button class="ai-suggest-btn" onclick="aiSuggest('Where is the nearest ATM?')">Nearest ATM?</button>
+      <button class="ai-suggest-btn" onclick="aiSuggest('Where can I find restaurants?')">Restaurants?</button>
+      <button class="ai-suggest-btn" onclick="aiSuggest('Where is the prayer room?')">Prayer Room?</button>
+      <button class="ai-suggest-btn" onclick="aiSuggest('Where is the lounge?')">Lounge?</button>
+      <button class="ai-suggest-btn" onclick="aiSuggest('How do I get to Check-in?')">Check-in?</button>
+      <button class="ai-suggest-btn" onclick="aiSuggest('Is there medical help?')">Medical?</button>
+      <button class="ai-suggest-btn" onclick="aiSuggest('Where is duty free?')">Duty Free?</button>
+    </div>
+    <div class="ai-chat" id="ai-chat">
+      <div class="ai-msg">
+        <div class="ai-avatar bot"><i class="fas fa-robot"></i></div>
+        <div class="ai-bubble bot">👋 Marhaba! I'm your SPX Smart Airport Guide. I can help you find any gate, service, restaurant or navigate the terminal. What can I help you with today?</div>
+      </div>
+    </div>
+    <div class="ai-input-row">
+      <input type="text" id="ai-input" placeholder="Ask me anything about the airport..." onkeydown="if(event.key==='Enter')sendAI()">
+      <button class="ai-send" onclick="sendAI()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- 3D MAP -->
+<section class="section" id="three-map">
+  <div class="section-header fade-in">
+    <h2>3D Airport <span class="gold-text">Explorer</span></h2>
+    <p>Visualize the terminal in an interactive 3D view — drag to rotate, scroll to zoom</p>
+  </div>
+  <div style="max-width:1200px;margin:0 auto;" class="fade-in">
+    <div style="position:relative;">
+      <div id="three-container"></div>
+      <div class="three-controls">
+        <div class="three-btn" onclick="resetCamera()" title="Reset View"><i class="fas fa-home"></i></div>
+        <div class="three-btn" onclick="toggleRotate()" title="Toggle Rotation" id="rotate-btn"><i class="fas fa-sync"></i></div>
+        <div class="three-btn" onclick="zoomIn3D()" title="Zoom In"><i class="fas fa-plus"></i></div>
+        <div class="three-btn" onclick="zoomOut3D()" title="Zoom Out"><i class="fas fa-minus"></i></div>
+        <div class="three-btn" onclick="topView()" title="Top View"><i class="fas fa-eye"></i></div>
+      </div>
+      <div class="three-legend">
+        <div class="three-legend-title">✈ SPX Terminal</div>
+        <div class="three-legend-item"><div class="three-legend-color" style="background:#c9a84c;"></div>Main Hall</div>
+        <div class="three-legend-item"><div class="three-legend-color" style="background:#1a6eff;"></div>Gate Concourse</div>
+        <div class="three-legend-item"><div class="three-legend-color" style="background:#ff9100;"></div>Dining Area</div>
+        <div class="three-legend-item"><div class="three-legend-color" style="background:#aa88ff;"></div>Lounge</div>
+        <div class="three-legend-item"><div class="three-legend-color" style="background:#00c8ff;"></div>Security</div>
+        <div class="three-legend-item"><div class="three-legend-color" style="background:#00e676;"></div>Gates</div>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--text2);font-size:13px;margin-top:12px;"><i class="fas fa-mouse"></i> Click & drag to rotate · Scroll to zoom</p>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section section-dark" id="services">
+  <div class="section-header fade-in">
+    <h2>Airport <span class="gold-text">Services</span></h2>
+    <p>Everything you need for a comfortable journey</p>
+  </div>
+  <div class="services-grid fade-in" id="services-grid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div class="nav-logo-icon">✈</div>
+        <div><div class="nav-logo-text">SPX Smart Airport</div><div class="nav-logo-sub">Sphinx International Airport</div></div>
+      </div>
+      <p style="color:var(--text2);font-size:14px;line-height:1.7;">Egypt's gateway to the ancient world. Located 5km from the Giza Pyramids, SPX connects you to destinations worldwide.</p>
+      <div style="margin-top:20px;display:flex;gap:12px;">
+        <a href="#" class="social-btn"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="social-btn"><i class="fab fa-twitter"></i></a>
+        <a href="#" class="social-btn"><i class="fab fa-instagram"></i></a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <h4>Navigate</h4>
+      <a href="#home">Home</a>
+      <a href="#directory">Directory</a>
+      <a href="#map-section">Airport Map</a>
+      <a href="#navigation">Indoor Nav</a>
+      <a href="#three-map">3D Map</a>
+    </div>
+    <div class="footer-links">
+      <h4>Services</h4>
+      <a href="#services">Lounges</a>
+      <a href="#services">Dining</a>
+      <a href="#services">Shopping</a>
+      <a href="#services">Prayer Rooms</a>
+      <a href="#services">Medical</a>
+    </div>
+    <div class="footer-links">
+      <h4>Contact</h4>
+      <span class="footer-contact-item"><i class="fas fa-phone"></i> +20 2 3576 0000</span>
+      <span class="footer-contact-item"><i class="fas fa-envelope"></i> info@spxairport.eg</span>
+      <span class="footer-contact-item"><i class="fas fa-map-marker-alt"></i> Giza, Egypt</span>
+      <span class="footer-contact-item"><i class="fas fa-plane"></i> IATA: SPX · ICAO: HESX</span>
+      <span class="footer-contact-item"><i class="fas fa-clock"></i> Open 24 / 7 / 365</span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2025 SPX Smart Airport Guide · Sphinx International Airport · Egypt · <span style="color:var(--gold);">Built with ❤ for travelers</span>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/map.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/search.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/three-map.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
